@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Anime Hub 🎌</title>
+  <style>
+    html, body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      height: 100%;
+      overflow-x: hidden;
+    }
+
+    /* Swaying cherry blossom background */
+    body {
+      background: linear-gradient(#ffe4e1, #fff);
+      overflow-x: hidden;
+    }
+
+    .blossom {
+      position: fixed;
+      top: -50px;
+      width: 40px;
+      height: 40px;
+      background: url('https://i.ibb.co/9sG0yBf/cherry-blossom.png') no-repeat center center;
+      background-size: contain;
+      animation: fall linear infinite;
+      z-index: -1;
+      opacity: 0.8;
+    }
+
+    @keyframes fall {
+      0% {transform: translateY(-50px) rotate(0deg);}
+      100% {transform: translateY(110vh) rotate(360deg);}
+    }
+
+    header {
+      background: rgba(0,0,0,0.8);
+      padding: 15px;
+      font-size: 28px;
+      font-weight: bold;
+      text-align: center;
+      color: white;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .row {
+      padding: 20px;
+    }
+
+    .cards {
+      display: flex;
+      gap: 15px;
+      overflow-x: auto;
+    }
+
+    .card {
+      min-width: 160px;
+      height: 240px;
+      border-radius: 10px;
+      background-size: cover;
+      background-position: center;
+      cursor: pointer;
+      transition: transform 0.2s;
+      display: flex;
+      align-items: flex-end;
+      padding: 10px;
+      font-weight: bold;
+      text-shadow: 0 0 5px black;
+    }
+
+    .card:hover {
+      transform: scale(1.1);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.95);
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      padding: 20px;
+      overflow-y: auto;
+      z-index: 10;
+    }
+
+    .modal h2 {
+      margin-top: 0;
+    }
+
+    .season {
+      margin-top: 20px;
+      padding: 10px;
+      background: rgba(0,0,0,0.5);
+      border-radius: 10px;
+    }
+
+    .season h3 {
+      margin: 0 0 10px 0;
+      color: #FFD700;
+    }
+
+    .episodes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .episode {
+      padding: 10px;
+      background: #222;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .episode:hover {
+      background: #555;
+    }
+
+    #video {
+      width: 80%;
+      height: 400px;
+      margin-top: 20px;
+      background: #111;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 24px;
+      text-align: center;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px 15px;
+      background: red;
+      border: none;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<header>Anime Hub 🎌</header>
+
+<div id="animeRows"></div>
+
+<div class="modal" id="modal">
+  <h2 id="animeTitle">Anime Name</h2>
+  <div id="seasonContainer"></div>
+  <div id="video">Something went wrong 😅</div>
+  <button onclick="closeModal()">Close</button>
+</div>
+
+<script>
+// Create falling blossoms
+for(let i=0;i<30;i++){
+  const b = document.createElement('div');
+  b.className = 'blossom';
+  b.style.left = Math.random()*100 + 'vw';
+  b.style.animationDuration = (5+Math.random()*10) + 's';
+  b.style.opacity = Math.random()*0.6+0.4;
+  document.body.appendChild(b);
+}
+
+// Individual anime definitions
+const animeData = {
+  "One Piece": {
+    thumbnail: "https://wallpaperaccess.com/full/1104007.jpg",
+    seasons: {}
+  },
+  "Jujutsu Kaisen": {
+    thumbnail: "https://wallpaperaccess.com/full/3714109.jpg",
+    seasons: {}
+  },
+  "Attack on Titan": {
+    thumbnail: "https://wallpaperaccess.com/full/36626.jpg",
+    seasons: {}
+  },
+  "Naruto": {
+    thumbnail: "https://wallpaperaccess.com/full/1622035.jpg",
+    seasons: {}
+  },
+  "Demon Slayer": {
+    thumbnail: "https://wallpaperaccess.com/full/1097076.jpg",
+    seasons: {}
+  },
+  "Chainsaw Man": {
+    thumbnail: "https://wallpaperaccess.com/full/1008476.jpg",
+    seasons: {}
+  },
+  "Dragon Ball Z": {
+    thumbnail: "https://wallpaperaccess.com/full/307736.jpg",
+    seasons: {}
+  },
+  "My Hero Academia": {
+    thumbnail: "https://wallpaperaccess.com/full/1448061.jpg",
+    seasons: {}
+  },
+  "Tokyo Ghoul": {
+    thumbnail: "https://wallpaperaccess.com/full/356343.jpg",
+    seasons: {}
+  },
+  "Dr. Stone": {
+    thumbnail: "https://wallpaperaccess.com/full/1755818.jpg",
+    seasons: {}
+  }
+};
+
+// Fill each anime individually with 5 seasons × 20 episodes
+for(const anime in animeData){
+  for(let s=1;s<=5;s++){
+    let seasonName = `Season ${s}`;
+    animeData[anime].seasons[seasonName] = [];
+    for(let e=1;e<=20;e++){
+      animeData[anime].seasons[seasonName].push(`Episode ${e}`);
+    }
+  }
+}
+
+// Generate anime cards individually
+const container = document.getElementById('animeRows');
+const row = document.createElement('div');
+row.className='row';
+row.innerHTML='<h2>All Anime</h2><div class="cards"></div>';
+container.appendChild(row);
+const cardsDiv = row.querySelector('.cards');
+
+for(const anime in animeData){
+  const card = document.createElement('div');
+  card.className='card';
+  card.style.backgroundImage = `url('${animeData[anime].thumbnail}')`;
+  card.innerText = anime;
+  card.onclick = ()=>openAnime(anime);
+  cardsDiv.appendChild(card);
+}
+
+// Modal
+function openAnime(name){
+  document.getElementById("modal").style.display="flex";
+  document.getElementById("animeTitle").innerText=name;
+  const seasonContainer=document.getElementById("seasonContainer");
+  seasonContainer.innerHTML="";
+  const seasons = animeData[name].seasons;
+  for(const season in seasons){
+    const seasonDiv = document.createElement("div");
+    seasonDiv.className="season";
+    seasonDiv.innerHTML=`<h3>${season}</h3>`;
+    const epsDiv = document.createElement("div");
+    epsDiv.className="episodes";
+    seasons[season].forEach(ep=>{
+      const epBtn=document.createElement("div");
+      epBtn.className="episode";
+      epBtn.innerText=ep;
+      epBtn.onclick=()=>document.getElementById("video").innerText="Something went wrong 😅";
+      epsDiv.appendChild(epBtn);
+    });
+    seasonDiv.appendChild(epsDiv);
+    seasonContainer.appendChild(seasonDiv);
+  }
+  document.getElementById("video").innerText="";
+}
+
+function closeModal(){
+  document.getElementById("modal").style.display="none";
+}
+</script>
+
+</body>
+</html>
